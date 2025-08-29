@@ -42,8 +42,11 @@ class transactions extends Model
 
     public function items()
     {
-        return $this->hasMany(transactionsItems::class);
+        return $this->belongsToMany(Item::class, 'transactions_items', 'transaction_id', 'item_id')
+                ->withPivot('qty', 'price')
+                ->withTimestamps();
     }
+
 
     public function payments()
     {

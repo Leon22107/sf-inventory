@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\composition;
 use App\Models\Item;
 use App\Models\partners;
+use App\Models\production;
 use App\Models\transactions;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -17,9 +19,18 @@ class MainController extends Controller
         $totalMaterials = Item::where('type', 'material')->count();
         $totalProducts = Item::where('type', 'product')->count();
         $totalItem = $totalMaterials + $totalProducts;
+        $recentTransactions = Transactions::with('partner')
+        ->whereMonth('date', Carbon::now()->month)
+        ->whereYear('date', Carbon::now()->year)
+        ->orderByDesc('date')
+        ->limit(10) 
+        ->get();
+        $totalTransactions = $recentTransactions->count();
+        $recentProductions =  Production::whereBetween('date', [
+            Carbon::now()->subDays(7)->startOfDay(), 
+            Carbon::yesterday()->endOfDay()
+        ])->count();
 
-
-        // Jumlah item yang stok-nya di bawah minimum
         $lowStockItem = Item::whereColumn('current', '<=', 'minimal')
             ->select('name', 'sku', 'current', 'minimal', 'type')
             ->get();
@@ -32,6 +43,9 @@ class MainController extends Controller
             'totalMaterials' => $totalMaterials,
             'totalProducts' => $totalProducts,
             'lowStockCount' => $lowStockCount,
+            'totaltransaction' => $totalTransactions,
+            'recentTransactions' => $recentTransactions,
+            'recentproduction' => $recentProductions,
         ]);
     }
 
@@ -62,7 +76,39 @@ class MainController extends Controller
         
         $materials = Item::where('type', 'material')->get();
 
-        return view('pages.inventory.addcompositions', ["detail" => $detail,  "materials" => $materials]);
+        return view('pages.inventory.editcompositions', ["detail" => $detail,  "materials" => $materials]);
+    }
+
+    public function addComposition($id)
+    {
+        $detail = Item::where('id', $id)
+            ->firstOrFail();
+        
+        $materials = Item::where('type', 'material')->get();
+
+        $data = $detail->materials;
+
+        return view('pages.inventory.addcompositions', ["detail" => $detail,  "materials" => $materials, "composition" => $data]);
+    }
+
+    public function storeComposition(Request $request, $id)
+    {
+        $request->validate([
+            'material_id' => 'required|exists:items,id',
+            'quantity' => 'required|numeric|min:0.01',
+            'unit' => 'required|string',
+        ]);
+
+        // dd($request->all());
+
+        Composition::create([
+            'product_id' => $id,
+            'material_id' => $request->material_id,
+            'quantity' => $request->quantity,
+            'unit' => $request->unit,
+        ]);
+
+        return redirect()->back()->with('success', 'Composition added successfully.');
     }
 
     public function newitem(){
@@ -296,5 +342,86 @@ class MainController extends Controller
         $partners = partners::orderBy('name')->get();
 
         return view('pages.transaction.trview', compact('transactions', 'partners'));
+    }
+
+    public function trdetail($id)
+    {
+        $transaction = transactions::with(['partner', 'items'])->findOrFail($id);
+        return view('pages.transaction.trdetail', compact('transaction'));
+    }
+
+    public function trcreate()
+    {
+        return view('pages.transaction.newtr', [
+            'partners' => partners::all(),
+            'items' => Item::all(), // pastikan item punya kolom 'type'
+        ]);
+    }
+
+    public function addtr(Request $request)
+    {
+        $request->validate([
+            'partner_id' => 'required|exists:partners,id',
+            'type' => 'required|in:purchase,sale',
+            'items' => 'required|array|max:5',
+        ]);
+
+        $items = $request->input('items', []);
+        $errors = [];
+
+        foreach ($items as $index => $item) {
+            if (!empty($item['item_id'])) {
+                if (empty($item['qty'])) {
+                    $errors["items.$index.qty"] = "Quantity is required when item is selected.";
+                }
+                if (empty($item['price'])) {
+                    $errors["items.$index.price"] = "Price is required when item is selected.";
+                }
+            }
+        }
+
+        if (!empty($errors)) {
+            return redirect()->back()
+                ->withErrors($errors)
+                ->withInput();
+        }
+
+        // Hitung total hanya dari baris yang valid
+        $validItems = array_filter($items, function ($item) {
+            return !empty($item['item_id']) && !empty($item['qty']) && !empty($item['price']);
+        });
+
+        $total = collect($validItems)->sum(fn($item) => $item['qty'] * $item['price']);
+
+        $transaction = transactions::create([
+            'id' => transactions::generateCustomId($request->type),
+            'partner_id' => $request->partner_id,
+            'type' => $request->type,
+            'date' => now(),
+            'debt' => $request->type === 'purchase' ? $total : 0,
+            'credit' => $request->type === 'sale' ? $total : 0,
+            'status' => 'unpaid',
+        ]);
+
+        foreach ($validItems as $item) {
+            $transaction->items()->attach($item['item_id'], [
+                'qty' => $item['qty'],
+                'price' => $item['price'],
+            ]);
+        }
+
+        return redirect()->route('transactions')->with('success', 'Transaction added.');
+    }
+
+    public function productionlist()
+    {
+        $productions = production::with('product')->latest()->get();
+        return view('pages.production.prodlist', compact('productions'));
+    }
+
+    public function productiondetail($id)
+    {
+        $production = production::with(['product', 'items'])->findOrFail($id);
+        return view('pages.production.proddetail', compact('production'));
     }
 }

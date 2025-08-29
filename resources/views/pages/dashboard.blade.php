@@ -32,18 +32,7 @@
                         <div class="card-value" id="total-items">{{ number_format($totalItems) }}</div>
                         <div class="card-description">Consist of {{number_format($totalMaterials)}} Materials and {{number_format($totalProducts)}} Products</div>
                     </div>
-
-                    <div class="card">
-                        <div class="card-header">
-                            <span class="card-title">Transacti_____ons</span>
-                            <svg class="icon text-green" viewBox="0 0 24 24">
-                                <path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                            </svg>
-                        </div>
-                        <div class="card-value" id="total-transactions">8</div>
-                        <div class="card-description">This month</div>
-                    </div>
-
+                    
                     <div class="card">
                         <div class="card-header">
                             <span class="card-title">Low Stock Alerts</span>
@@ -57,26 +46,28 @@
 
                     <div class="card">
                         <div class="card-header">
-                            <span class="card-title">Production Ord___ers</span>
+                            <span class="card-title">Transactions</span>
+                            <svg class="icon text-green" viewBox="0 0 24 24">
+                                <path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                            </svg>
+                        </div>
+                        <div class="card-value" id="total-transactions">{{$totaltransaction}}</div>
+                        <div class="card-description">This month</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Production Report</span>
                             <svg class="icon text-yellow" viewBox="0 0 24 24">
                                 <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
                             </svg>
                         </div>
-                        <div class="card-value" id="production-orders">5</div>
-                        <div class="card-description">Pending production</div>
+                        <div class="card-value" id="production-report">{{$recentproduction}}</div>
+                        <div class="card-description">Production Occured in 7 Days</div>
                     </div>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Recent Transa_____ctions</h3>
-                        </div>
-                        <div id="recent-transactions">
-                            <!-- Recent transactions will be populated here -->
-                        </div>
-                    </div>
-
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">Low Stock Alerts</h3>
@@ -96,6 +87,27 @@
                                 </div>
                             @empty
                                 <div style="font-size: 0.875rem; color: #64748b;">No low stock items</div>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Transactions</h3>
+                        </div>
+                        <div id="recent-transactions">
+                            @forelse ($recentTransactions as $transaction)
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #e2e8f0;">
+                                    <div>
+                                        <div class="font-medium">{{ $transaction->partner->name }}</div>
+                                        <div style="font-size: 0.75rem; color: #64748b;">{{ ucfirst($transaction->type) }} - {{ ucfirst($transaction->status) }}</div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-size: 0.75rem; color: #64748b;">{{ $transaction->date }}</div>
+                                    </div>
+                                </div>
+                            @empty
+                                <div style="font-size: 0.875rem; color: #64748b;">No recent transactions</div>
                             @endforelse
                         </div>
                     </div>

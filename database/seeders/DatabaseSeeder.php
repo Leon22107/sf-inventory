@@ -29,6 +29,8 @@ class DatabaseSeeder extends Seeder
             ItemSeeder::class,
             CompositionSeeder::class,
             TransactionSeeder::class,
+            productionSeeder::class,
         ]);
+
     }
 }

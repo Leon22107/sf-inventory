@@ -23,7 +23,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->back();
+            return redirect()->intended('/dashboard')->with('success', 'Login successful');
         }
 
         return back()->withErrors(['email' => 'Invalid Email or Password']);

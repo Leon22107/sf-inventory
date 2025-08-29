@@ -3,127 +3,76 @@
 @section('content')
 <div id="inventory-page" class="page">
     @if(session('success'))
-        <script>
-            alert("{{ session('success') }}");
-        </script>
+        <script>alert("{{ session('success') }}");</script>
     @endif
+
     <div class="page-header">
-        <h1 class="page-title"><i>{{$detail->name}}</i> Composition Lists</h1>
+        <h1 class="page-title">Add Composition for <i>{{ $detail->name }}</i></h1>
     </div>
-    <form action="{{ url('/products/compositions/'.$detail->id.'/edit') }}" method="POST" onsubmit="console.log('Form submitted');">
+
+    {{-- Tabel daftar komposisi saat ini --}}
+    <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Item Name</th>
+                        <th>Quantity</th>
+                        <th>Unit(s)</th>
+                    </tr>
+                </thead>
+                <tbody id="inventory-table-body">
+                    @forelse ($composition as $material)
+                        <tr>
+                            <td>{{ $material->name }}</td>
+                            <td>{{ $material->pivot->quantity }}</td>
+                            <td>{{ $material->pivot->unit }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3">
+                                No ingredients has been added.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+    {{-- Form tambah komposisi 1 per 1 --}}
+    <form action="/products/compositions/{{ $detail->id }}/store" method="POST" class="space-y-4">
         @csrf
-
-        <table class="table" id="composition-table">
-            <thead>
-                <tr>
-                    <th>Material</th>
-                    <th>Quantity</th>
-                    <th>Unit</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($detail->materials as $index => $material)
-                <tr>
-                    <td>
-                        <input type="hidden" name="compositions[{{ $index }}][id]" value="{{ $material->pivot->id }}">
-                        <select name="compositions[{{ $index }}][material_id]" class="form-control form-input w-1/4 material-select">
-                            @foreach($materials as $m)
-                                <option value="{{ $m->id }}" {{ $m->id == $material->id ? 'selected' : '' }}>
-                                    {{ $m->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </td>
-                    <td>
-                        <input type="number" class="form-input w-1/4" name="compositions[{{ $index }}][quantity]" class="form-control" value="{{ $material->pivot->quantity }}">
-                    </td>
-                    <td>
-                        <input type="text" name="compositions[{{ $index }}][unit]" class="form-control unit-field" value="{{ $material->pivot->unit }}">
-                    </td>
-                    <td>
-                        <button type="button" class="btn btn-danger btn-sm delete-row" data-id="{{ $material->pivot->id }}">Delete</button>
-                    </td>
-                </tr>
+        @method('POST');
+        <div>
+            <label class="block font-semibold">Material</label>
+            <select name="material_id" class="form-input w-full" required id="material-select">
+                <option value="">-- Choose Material --</option>
+                @foreach($materials as $m)
+                    <option value="{{ $m->id }}" data-unit="{{ $m->unit }}">{{ $m->name }}</option>
                 @endforeach
-            </tbody>
-        </table>
+            </select>
+        </div>
 
-        <button type="button" id="add-row" class="btn btn-secondary">Tambah Material</button>
-        <button type="submit" class="btn btn-primary">Save All</button>
+        <div>
+            <label class="block font-semibold">Quantity</label>
+            <input type="number" name="quantity" class="form-input w-full" min="0.01" step="0.01" required>
+        </div>
+
+        <div>
+            <label class="block font-semibold">Unit</label>
+            <input type="text" name="unit" class="form-input w-full" id="unit-field" readonly required>
+        </div>
+
+        <div>
+            <button type="submit" class="btn btn-primary">Add Composition</button>
+        </div>
     </form>
 </div>
 
 <script>
-let materialsData = @json($materials->mapWithKeys(function($item) {
-    return [$item->id => ['unit' => $item->unit]];
-}));
-
-// Tambah baris baru
-document.getElementById('add-row').addEventListener('click', function() {
-    let table = document.querySelector('#composition-table tbody');
-    let index = table.querySelectorAll('tr').length;
-
-    let newRow = document.createElement('tr');
-    newRow.innerHTML = `
-        <td>
-            <input type="hidden" name="compositions[${index}][id]" value="new">
-            <select name="compositions[${index}][material_id]" class="form-control form-input w-1/4 material-select">
-                <option value="" disabled selected>-- Choose Material --</option>
-                @foreach($materials as $m)
-                    <option value="{{ $m->id }}">{{ $m->name }}</option>
-                @endforeach
-            </select>
-        </td>
-        <td>
-            <input type="number" class="form-input w-1/4" name="compositions[${index}][quantity]">
-        </td>
-        <td>
-            <input type="text" name="compositions[${index}][unit]" class="form-control unit-field">
-        </td>
-        <td>
-            <button type="button" class="btn btn-danger btn-sm delete-row" data-id="">Delete</button>
-        </td>
-    `;
-    table.appendChild(newRow);
-});
-
-// Listener global untuk update unit otomatis
-document.querySelector('#composition-table').addEventListener('change', function (e) {
-    if (e.target.classList.contains('material-select')) {
-        const materialId = e.target.value;
-        const unitInput = e.target.closest('tr').querySelector('.unit-field');
-
-        if (materialId && materialsData[materialId]) {
-            unitInput.value = materialsData[materialId].unit;
-        } else {
-            unitInput.value = '';
-        }
-    }
-});
-
-// Hapus baris
-document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('delete-row')) {
-        let id = e.target.dataset.id;
-        if (confirm("Yakin ingin menghapus komposisi ini?")) {
-            if (id) {
-                fetch(`/products/compositions/${id}/del`, {
-                    method: 'DELETE',
-                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
-                }).then(res => res.json()).then(data => {
-                    if (data.success) {
-                        e.target.closest('tr').remove();
-                    } else { 
-                        alert("Gagal menghapus"); 
-                    }
-                });
-            } else {
-                e.target.closest('tr').remove();
-            }
-        }
-    }
-});
-
+    document.getElementById('material-select').addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const unit = selectedOption.getAttribute('data-unit');
+        document.getElementById('unit-field').value = unit || '';
+    });
 </script>
 @endsection

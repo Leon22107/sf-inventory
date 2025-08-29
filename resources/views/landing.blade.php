@@ -25,7 +25,7 @@
     <!-- Features -->
     <section class="py-16 bg-gray-50">
         <div class="max-w-6xl mx-auto px-4">
-            <div class="grid md:grid-cols-3 gap-8 text-center">
+            <div class="grid md:grid-cols-2 gap-8 text-center">
                 <div>
                     <div class="text-indigo-600 text-4xl mb-4">📦</div>
                     <h3 class="font-bold text-xl mb-2">Manajemen Stok</h3>
@@ -36,17 +36,12 @@
                     <h3 class="font-bold text-xl mb-2">Produksi Terintegrasi</h3>
                     <p>Catat pengolahan barang mentah ke barang jadi secara otomatis.</p>
                 </div>
-                <div>
-                    <div class="text-indigo-600 text-4xl mb-4">📊</div>
-                    <h3 class="font-bold text-xl mb-2">Laporan Lengkap</h3>
-                    <p>Analisis dan laporan lengkap untuk pengambilan keputusan.</p>
-                </div>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
     <footer class="bg-white border-t py-6 text-center text-sm text-gray-500">
-        {{ date('Y') }} InventoryApp. All rights reserved.
+        {{ date('Y') }} InventoryApp.
     </footer>
 @endsection

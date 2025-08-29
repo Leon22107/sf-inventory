@@ -14,7 +14,7 @@ class composition extends Model
         'product_id',
         'material_id',
         'quantity',
-        'units'
+        'unit'
     ];
     public function product()
     {

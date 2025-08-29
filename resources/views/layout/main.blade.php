@@ -39,7 +39,7 @@
 <!-- Bootstrap 4 -->
 
 <!-- DataTables JS -->
-<script src="https://cdn.datatables.net/2.2.2/js/dataTables.min.js"></script>
+{{-- <script src="https://cdn.datatables.net/2.2.2/js/dataTables.min.js"></script> --}}
 {{-- <script src="{{ asset('resources/js/app.css') }}"></script> --}}
 
 </body>
