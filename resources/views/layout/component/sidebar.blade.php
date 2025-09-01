@@ -46,11 +46,11 @@
 <aside class="main-sidebar">
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
-      <a href="landing.html" class="sidebar-header" style="text-decoration : none;">
+      <a href="/" class="sidebar-header" style="text-decoration : none;">
                 <svg class="icon-lg" viewBox="0 0 24 24">
                     <path d="M3 3v18h18v-18h-18zm16 16h-14v-14h14v14zm-10-8h8v2h-8v-2zm0 4h8v2h-8v-2z"/>
                 </svg>
-                <h1>Inventory</h1>
+                <h1>SF-Inventory</h1>
             </a>
       <!-- Sidebar Menu -->
       <nav class="mt-2">

@@ -362,6 +362,7 @@ class MainController extends Controller
     {
         $request->validate([
             'partner_id' => 'required|exists:partners,id',
+            'date' => 'required|date',
             'type' => 'required|in:purchase,sale',
             'items' => 'required|array|max:5',
         ]);
@@ -397,7 +398,7 @@ class MainController extends Controller
             'id' => transactions::generateCustomId($request->type),
             'partner_id' => $request->partner_id,
             'type' => $request->type,
-            'date' => now(),
+            'date' => $request->date,
             'debt' => $request->type === 'purchase' ? $total : 0,
             'credit' => $request->type === 'sale' ? $total : 0,
             'status' => 'unpaid',

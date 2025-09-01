@@ -28,6 +28,11 @@
             </select>
         </div>
 
+        <div class="mb-4">
+            <label class="block font-semibold">Transaction Date</label>
+            <input type="date" name="date" id="transactionDate" class="form-input w-full" required>
+        </div>
+
         <div id="items-container">
             <label class="block font-semibold">Item List</label>
             @for ($i = 0; $i < 5; $i++)
